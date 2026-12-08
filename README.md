@@ -4,10 +4,9 @@ A text classifier that decides whether an SMS message is spam, served through an
 
 Built as my capstone project for the **Tech4Youth Advanced ICT Skills Training Programme** (ML/AI Engineering Track) at the Roar Hub, University of Nigeria, Nsukka.
 
-**Live app:** TODO (Streamlit link) | **API:** TODO (Vercel link) | **Interactive API docs:** TODO (Vercel link)`/docs`
+**Live app:** https://sms-spam-scanner.streamlit.app | **API:** https://sms-spam-api.vercel.app | **Interactive API docs:** https://sms-spam-api.vercel.app/docs
 
-![App screenshot](assets/app-screenshot.png)
-<!-- TODO: add a screenshot to an assets/ folder and keep or remove this line -->
+
 
 ---
 
@@ -129,7 +128,7 @@ Run the notebooks in order: `sms_eda.ipynb`, then `sms_modeling.ipynb`.
 Requires Python 3.11 or newer.
 
 ```bash
-git clone https://github.com/<your-username>/sms-spam-detection.git
+git clone https://github.com/Ogbodo-Oluebube/sms-spam-detection.git
 cd sms-spam-detection
 
 python -m venv .venv
@@ -180,7 +179,7 @@ Empty or oversized messages return a validation error.
 - **Frontend (Streamlit Community Cloud):** set the main file to `frontend/streamlit_app.py`, and add the API address under **Secrets**:
 
 ```toml
-API_URL = "https://<your-api>.vercel.app"
+API_URL = "(https://sms-spam-api.vercel.app/)"
 ```
 
 No other configuration is needed, and the model is part of the repository. Library versions for `numpy`, `scikit-learn` and `joblib` are pinned and must match between training and the backend, because a saved model can fail to load under a different version.
@@ -211,5 +210,5 @@ Thanks to my tutor, Okeke Chinedu, and the Tech4Youth programme at the Roar Hub,
 
 ## About me
 
-**Ogbodo Oluebube Benedicta**, ML/AI trainee, Tech4Youth Advanced ICT Skills Training Programme
-GitHub: (https://github.com/Ogbodo-Oluebube) | LinkedIn: www.linkedin.com/in/oluebube-ogbodo
+**Ogbodo Oluebube**, ML/AI trainee, Tech4Youth Advanced ICT Skills Training Programme
+GitHub: [Ogbodo-Oluebube](https://github.com/Ogbodo-Oluebube) | LinkedIn: www.linkedin.com/in/oluebube-ogbodo
