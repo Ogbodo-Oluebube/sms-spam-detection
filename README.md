@@ -6,8 +6,6 @@ Built as my capstone project for the **Tech4Youth Advanced ICT Skills Training P
 
 **Live app:** https://sms-spam-scanner.streamlit.app | **API:** https://sms-spam-api.vercel.app | **Interactive API docs:** https://sms-spam-api.vercel.app/docs
 
-
-
 ---
 
 ## Summary
@@ -21,11 +19,11 @@ Built as my capstone project for the **Tech4Youth Advanced ICT Skills Training P
 | **Stack** | Python, scikit-learn, FastAPI, Streamlit |
 | **Deployment** | API on Vercel, app on Streamlit Community Cloud |
 
-On 1,034 held-out messages, the model caught 111 of 131 spam messages and wrongly flagged 1 of 903 real ones.
+On 1,034 held-out test messages, the model caught 111 of 131 spam messages and wrongly flagged 1 of 903 legitimate messages. ("Ham" means a normal, non-spam message.)
 
 ## Why I built this
 
-Spam texts waste time, and many of them are scams. A filter has to deal with two kinds of mistake that do not cost the same: missing a spam message is annoying, but blocking a real message (a bank alert, a code from a friend) can be costly. I wanted to build something that handles that trade-off on purpose, and to be clear about how well it works and where it fails.
+Spam texts waste time, and many of them are scams. A filter has to handle two kinds of mistake that do not cost the same: missing a spam message is annoying, but blocking a legitimate message (a bank alert, a code from a friend) can be costly. I wanted to build something that handles that trade-off on purpose, and to be clear about how well it works and where it fails.
 
 ## The data
 
@@ -41,7 +39,7 @@ The data is not committed to this repo. To reproduce my work, download the file 
 
 ## What I found in the data
 
-- **Imbalance:** a model that always answered "ham" would be 87% accurate and catch nothing, so I judged models on precision, recall and F1 for the spam class instead.
+- **Imbalance:** a model that always answered "ham" would be 87% accurate and catch nothing, so I judged models on precision, recall and F1 for the spam class instead of accuracy.
 - **Length:** the median spam message is 149 characters against 52 for ham. Spam is also very uniform, with most messages between 132 and 157 characters.
 - **Digits:** spam averages about 15 digits per message against 0.3 for ham (phone numbers, prices, short codes).
 - **Style:** 33% of spam mentions a currency symbol (0.4% of ham), 14% contains a link (almost no ham), and spam uses more exclamation marks and capital letters.
@@ -65,20 +63,22 @@ The data is not committed to this repo. To reproduce my work, download the file 
 | Logistic Regression | 0.911 | 0.918 | 0.914 | 0.988 |
 | Naive Bayes | 1.000 | 0.753 | 0.859 | 0.984 |
 
-Naive Bayes never blocked a real message but missed a quarter of the spam. The SVM was best on F1, and tuning (C=3, single words, no minimum word count) raised its cross-validated F1 to 0.927. Two-word phrases did not help on this data.
+Naive Bayes never flagged a legitimate message but missed a quarter of the spam. The SVM was best on F1, and tuning (C=3, single words, no minimum word count) raised its cross-validated F1 to 0.927. Two-word phrases did not help on this data.
 
 ## Results
 
 Final scores on the held-out test set (1,034 messages, 131 spam):
 
-| Threshold | Precision | Recall | F1 | Real messages blocked | Spam missed |
+| Threshold | Precision | Recall | F1 | Legitimate messages wrongly flagged (false positives) | Spam missed (false negatives) |
 |---|---|---|---|---|---|
 | **0.824 (used)** | 0.99 | 0.85 | 0.91 | 1 of 903 | 20 of 131 |
-| 0.5 (default) | 0.94 | 0.89 | 0.91 | about 7 | about 15 |
+| 0.5 (default) | 0.94 | 0.89 | 0.91 | about 7 (estimated) | about 14 (estimated) |
 
 ROC-AUC is 0.994 and average precision is 0.98. The test scores matched the cross-validation scores, so there is no sign of overfitting.
 
-**Why a higher threshold?** F1 is the same at both thresholds, so the choice is about which mistake I prefer. Raising the threshold meant roughly one fewer blocked real message for every spam message missed. Because blocking a real message is the worse error, I kept the higher one. A message is flagged as spam only when its score reaches 0.824.
+All of these numbers come from the held-out test set taken from the dataset. They are not from live messages sent through the app.
+
+**Why a higher threshold?** F1 is the same at both thresholds, so the choice is about which mistake I prefer. Raising the threshold flags fewer legitimate messages, at the cost of missing a few more spam messages. Because wrongly flagging a legitimate message is the worse error, I kept the higher one. A message is flagged as spam only when its score reaches 0.824.
 
 ### Where the model fails
 
@@ -141,7 +141,7 @@ Download the dataset into `data/raw/spam.csv`. To retrain, run `notebooks/sms_mo
 Start the API and the app in two terminals (both with the virtual environment active):
 
 ```bash
-# Terminal 1: API (from the project root)
+# Terminal 1: API
 cd backend
 uvicorn api.index:app --reload
 
@@ -162,7 +162,7 @@ The app opens at http://localhost:8501 and the API docs at http://127.0.0.1:8000
 **`POST /predict`** score one message (1 to 1,000 characters)
 
 ```bash
-curl -X POST https://<your-api>.vercel.app/predict \
+curl -X POST https://sms-spam-api.vercel.app/predict \
   -H "Content-Type: application/json" \
   -d '{"text": "WINNER!! You have won a £1000 prize. Call 09061701461 now to claim"}'
 ```
@@ -175,11 +175,11 @@ Empty or oversized messages return a validation error.
 
 ## Deployment
 
-- **Backend (Vercel):** import the repository and set the **Root Directory** to `backend`. The backend dependencies are kept small on purpose (no pandas, no plotting libraries) to stay within Vercel's size limits.
-- **Frontend (Streamlit Community Cloud):** set the main file to `frontend/streamlit_app.py`, and add the API address under **Secrets**:
+- **Backend (Vercel):** the repository is imported with the **Root Directory** set to `backend`. The backend dependencies are kept small on purpose (no pandas, no plotting libraries) to stay within Vercel's size limits.
+- **Frontend (Streamlit Community Cloud):** the main file is `frontend/streamlit_app.py`, and the API address is stored under **Secrets**:
 
 ```toml
-API_URL = "(https://sms-spam-api.vercel.app/)"
+API_URL = "https://sms-spam-api.vercel.app"
 ```
 
 No other configuration is needed, and the model is part of the repository. Library versions for `numpy`, `scikit-learn` and `joblib` are pinned and must match between training and the backend, because a saved model can fail to load under a different version.
@@ -211,4 +211,4 @@ Thanks to my tutor, Okeke Chinedu, and the Tech4Youth programme at the Roar Hub,
 ## About me
 
 **Ogbodo Oluebube**, ML/AI trainee, Tech4Youth Advanced ICT Skills Training Programme
-GitHub: [Ogbodo-Oluebube](https://github.com/Ogbodo-Oluebube) | LinkedIn: www.linkedin.com/in/oluebube-ogbodo
+GitHub: [Ogbodo-Oluebube](https://github.com/Ogbodo-Oluebube)
